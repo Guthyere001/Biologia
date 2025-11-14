@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantanal - O Maior Bioma Úmido do Mundo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #0a1612;
+            color: #fff;
+            height: 100vh;
+        }
+
+        /* Container principal para seções fullscreen */
+        .sections-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+            padding: 4rem 2rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: #52b788 rgba(26, 77, 46, 0.3);
+        }
+
+        .section::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .section::-webkit-scrollbar-track {
+            background: rgba(26, 77, 46, 0.3);
+        }
+
+        .section::-webkit-scrollbar-thumb {
+            background: #52b788;
+            border-radius: 4px;
+        }
+
+        .section.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 1;
+        }
+
+        .section.previous {
+            transform: translateX(-100%);
+        }
+
+        /* Hero Section com Parallax */
+        .hero {
+            background: linear-gradient(135deg, #1a4d2e 0%, #2d6a4f 50%, #52b788 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(82, 183, 136, 0.3) 0%, transparent 70%);
+            animation: parallaxBg 15s ease-in-out infinite;
+        }
+
+        @keyframes parallaxBg {
+            0%, 100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(-50px, -30px) scale(1.1) rotate(5deg); }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            text-shadow: 3px 3px 15px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, #aff8d0, #3ce094, #249e67);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .hero p {
+            font-size: 1.8rem;
+            margin-bottom: 3rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .btn-explore {
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #52b788, #2d6a4f);
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s;
+            box-shadow: 0 8px 20px rgba(82, 183, 136, 0.4);
+            animation: fadeInUp 1s ease-out 0.6s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-explore::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-explore:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-explore:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(82, 183, 136, 0.6);
+        }
+
+        /* Navegação lateral com indicadores */
+        .nav-dots {
+            position: fixed;
+            right: 3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .nav-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: rgba(82, 183, 136, 0.3);
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .nav-dot::before {
+            content: attr(data-title);
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(26, 77, 46, 0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            color: #95d5b2;
+        }
+
+        .nav-dot:hover::before {
+            opacity: 1;
+        }
+
+        .nav-dot.active {
+            background: #52b788;
+            transform: scale(1.5);
+            box-shadow: 0 0 15px rgba(82, 183, 136, 0.6);
+        }
+
+        /* Botões de navegação */
+        .nav-buttons {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(82, 183, 136, 0.3), rgba(45, 106, 79, 0.3));
+            border: 2px solid #52b788;
+            color: #95d5b2;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.4s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #52b788, #2d6a4f);
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.5);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Section content styling */
+        .section-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+            color: #95d5b2;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #52b788, transparent);
+        }
+
+        /* Cards Interativos */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(26, 77, 46, 0.4);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+            animation: scaleIn 0.6s ease-out backwards;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+        .card:nth-child(6) { animation-delay: 0.6s; }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(82, 183, 136, 0.2), rgba(45, 106, 79, 0.2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-15px) scale(1.05);
+            border-color: #52b788;
+            box-shadow: 0 25px 50px rgba(82, 183, 136, 0.4);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .card:hover .card-image {
+            transform: scale(1.15);
+        }
+
+        .card-content {
+            padding: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #95d5b2;
+            font-size: 1.5rem;
+        }
+
+        .card p {
+            color: #d8f3dc;
+            line-height: 1.6;
+        }
+
+        /* Estatísticas Animadas */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, rgba(82, 183, 136, 0.2), rgba(45, 106, 79, 0.2));
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid rgba(82, 183, 136, 0.3);
+            transition: all 0.4s;
+            animation: bounceIn 0.8s ease-out backwards;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .stat-box:nth-child(1) { animation-delay: 0.1s; }
+        .stat-box:nth-child(2) { animation-delay: 0.2s; }
+        .stat-box:nth-child(3) { animation-delay: 0.3s; }
+        .stat-box:nth-child(4) { animation-delay: 0.4s; }
+
+        .stat-box:hover {
+            transform: scale(1.1) rotate(2deg);
+            border-color: #52b788;
+            box-shadow: 0 10px 30px rgba(82, 183, 136, 0.4);
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #52b788;
+            display: block;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 10px rgba(82, 183, 136, 0.5);
+        }
+
+        .stat-label {
+            color: #95d5b2;
+            font-size: 1.1rem;
+        }
+
+        /* Modal Interativo */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a4d2e, #2d6a4f);
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid #52b788;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: #95d5b2;
+            transition: all 0.3s;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(82, 183, 136, 0.2);
+        }
+
+        .close-modal:hover {
+            color: #fff;
+            background: #52b788;
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* Galeria Interativa */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            cursor: pointer;
+            height: 250px;
+            border: 2px solid transparent;
+            transition: all 0.4s;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .gallery-item:nth-child(1) { animation-delay: 0.1s; }
+        .gallery-item:nth-child(2) { animation-delay: 0.2s; }
+        .gallery-item:nth-child(3) { animation-delay: 0.3s; }
+        .gallery-item:nth-child(4) { animation-delay: 0.4s; }
+        .gallery-item:nth-child(5) { animation-delay: 0.5s; }
+        .gallery-item:nth-child(6) { animation-delay: 0.6s; }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+        }
+
+        .gallery-item:hover {
+            border-color: #52b788;
+            box-shadow: 0 10px 30px rgba(82, 183, 136, 0.4);
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.3) rotate(2deg);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.4s;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            transform: translateY(0);
+        }
+
+        /* Accordion */
+        .accordion {
+            margin-top: 2rem;
+        }
+
+        .accordion-item {
+            background: rgba(26, 77, 46, 0.4);
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            animation: slideInLeft 0.6s ease-out backwards;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .accordion-item:nth-child(1) { animation-delay: 0.1s; }
+        .accordion-item:nth-child(2) { animation-delay: 0.2s; }
+        .accordion-item:nth-child(3) { animation-delay: 0.3s; }
+        .accordion-item:nth-child(4) { animation-delay: 0.4s; }
+
+        .accordion-item.active {
+            border-color: #52b788;
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.3);
+        }
+
+        .accordion-header {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .accordion-header:hover {
+            background: rgba(82, 183, 136, 0.2);
+        }
+
+        .accordion-icon {
+            transition: transform 0.4s;
+            font-size: 1.5rem;
+            color: #52b788;
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out, padding 0.5s;
+            padding: 0 1.5rem;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 500px;
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, #52b788, #2d6a4f);
+            box-shadow: 0 0 20px rgba(82, 183, 136, 0.5);
+        }
+
+        .timeline-item {
+            margin-bottom: 3rem;
+            position: relative;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        .timeline-item:nth-child(2) { animation-delay: 0.3s; }
+        .timeline-item:nth-child(3) { animation-delay: 0.5s; }
+        .timeline-item:nth-child(4) { animation-delay: 0.7s; }
+
+        .timeline-content {
+            background: rgba(26, 77, 46, 0.4);
+            padding: 2rem;
+            border-radius: 15px;
+            width: 45%;
+            border: 2px solid rgba(82, 183, 136, 0.3);
+            transition: all 0.4s;
+            cursor: pointer;
+        }
+
+        .timeline-content:hover {
+            border-color: #52b788;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(82, 183, 136, 0.4);
+        }
+
+        .timeline-item:nth-child(odd) .timeline-content {
+            margin-left: auto;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 25px;
+            height: 25px;
+            background: #52b788;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(82, 183, 136, 0.1);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+
+            .hero p {
+                font-size: 1.3rem;
+            }
+
+            .nav-dots {
+                right: 1rem;
+                gap: 1rem;
+            }
+
+            .nav-dot {
+                width: 12px;
+                height: 12px;
+            }
+
+            .nav-buttons {
+                bottom: 1.5rem;
+                gap: 1rem;
+            }
+
+            .nav-btn {
+                width: 50px;
+                height: 50px;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .section {
+                padding: 3rem 1rem;
+            }
+
+            .timeline::before {
+                left: 0;
+            }
+
+            .timeline-content {
+                width: calc(100% - 3rem);
+                margin-left: 3rem !important;
+            }
+
+            .timeline-dot {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Container de seções fullscreen -->
+    <div class="sections-container">
+        <!-- Hero Section -->
+        <section class="section hero active" data-section="0">
+            <div class="hero-content">
+                <h1>🌿 Pantanal</h1>
+                <p>O Maior Bioma Úmido Continental do Planeta</p>
+                <button class="btn-explore" onclick="goToSection(1)">
+                    Explorar →
+                </button>
+            </div>
+        </section>
+
+        <!-- Sobre o Pantanal -->
+        <section class="section" data-section="1">
+            <div class="section-content">
+                <h2 class="section-title">O Que É o Pantanal?</h2>
+                <div class="stats">
+                    <div class="stat-box">
+                        <span class="stat-number" data-target="250000">0</span>
+                        <span class="stat-label">km² de extensão</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" data-target="650">0</span>
+                        <span class="stat-label">Espécies de aves</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" data-target="1200">0</span>
+                        <span class="stat-label">Espécies de plantas</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" data-target="280">0</span>
+                        <span class="stat-label">Espécies de peixes</span>
+                    </div>
+                </div>
+
+                <div class="cards-grid">
+                    <div class="card" onclick="openModal('localização')">
+                        <img src="localização.jfif" alt="Localização" class="card-image">
+                        <div class="card-content">
+                            <h3>📍 Localização</h3>
+                            <p>Situado principalmente no Brasil (Mato Grosso e Mato Grosso do Sul), estendendo-se também pela Bolívia e Paraguai.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('características')">
+                        <img src="caracteristicas.webp" alt="Características" class="card-image">
+                        <div class="card-content">
+                            <h3>🌊 Características</h3>
+                            <p>Planície aluvial influenciada pelos rios da Bacia do Alto Paraguai, com ciclos anuais de cheia e seca.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('importância')">
+                        <img src="importancia.webp" alt="Importância" class="card-image">
+                        <div class="card-content">
+                            <h3>⭐ Importância</h3>
+                            <p>Considerado Patrimônio Natural Mundial pela UNESCO, abriga uma das maiores concentrações de fauna da América.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clima -->
+        <section class="section" data-section="2">
+            <div class="section-content">
+                <h2 class="section-title">🌤️ Clima do Pantanal</h2>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>☀️ Verão (Dez - Fev)</h3>
+                            <p><strong>Estação das Chuvas</strong></p>
+                            <p>Temperatura: 25°C a 40°C<br>
+                            Precipitação intensa causa inundações que cobrem até 80% da planície. Os rios transbordam criando um imenso alagado.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>🍂 Outono (Mar - Mai)</h3>
+                            <p><strong>Período de Transição</strong></p>
+                            <p>Temperatura: 22°C a 32°C<br>
+                            As águas começam a recuar gradualmente, expondo terras férteis e concentrando a fauna nas áreas ainda alagadas.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>❄️ Inverno (Jun - Ago)</h3>
+                            <p><strong>Estação Seca</strong></p>
+                            <p>Temperatura: 15°C a 28°C<br>
+                            Período de baixa pluviosidade. As águas atingem seu nível mais baixo, facilitando a observação da vida selvagem.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>🌸 Primavera (Set - Nov)</h3>
+                            <p><strong>Preparação para Cheia</strong></p>
+                            <p>Temperatura: 25°C a 35°C<br>
+                            Início das chuvas esporádicas. A vegetação floresce e os animais se preparam para o ciclo de reprodução.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fauna -->
+        <section class="section" data-section="3">
+            <div class="section-content">
+                <h2 class="section-title">🦜 Fauna do Pantanal</h2>
+                
+                <div class="gallery">
+                    <div class="gallery-item" onclick="openModal('onça')">
+                        <img src="https://grupocataratas.com/wp-content/uploads/2020/11/Onca-capa-blog.png" alt="Onça-pintada">
+                        <div class="gallery-overlay">
+                            <h4>Onça-Pintada</h4>
+                            <p>Maior felino das Américas</p>
+                        </div>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('capivara')">
+                        <img src="https://jpimg.com.br/uploads/2024/09/7-curiosidades-incriveis-sobre-as-capivaras.jpg" alt="Capivara">
+                        <div class="gallery-overlay">
+                            <h4>Capivara</h4>
+                            <p>Maior roedor do mundo</p>
+                        </div>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('tuiuiú')">
+                        <img src="https://f.i.uol.com.br/fotografia/2023/09/14/16946999026503117e4c293_1694699902_3x2_md.jpg" alt="Tuiuiú">
+                        <div class="gallery-overlay">
+                            <h4>Tuiuiú</h4>
+                            <p>Símbolo do Pantanal</p>
+                        </div>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('jacaré')">
+                        <img src="jacaré do pantanal.jpg" alt="Jacaré">
+                        <div class="gallery-overlay">
+                            <h4>Jacaré-do-Pantanal</h4>
+                            <p>Réptil abundante na região</p>
+                        </div>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('arara')">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Arara_Azul_no_Pantanal.jpg" alt="Arara-azul">
+                        <div class="gallery-overlay">
+                            <h4>Arara-Azul</h4>
+                            <p>Maior psitacídeo do mundo</p>
+                        </div>
+                    </div>
+
+                    <div class="gallery-item" onclick="openModal('tamanduá')">
+                        <img src="https://static.biologianet.com/2019/09/tamandua-bn.jpg" alt="Tamanduá">
+                        <div class="gallery-overlay">
+                            <h4>Tamanduá-Bandeira</h4>
+                            <p>Mamífero característico</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion" style="margin-top: 3rem;">
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>🐆 Mamíferos</h3>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>O Pantanal abriga mais de 130 espécies de mamíferos, incluindo: onça-pintada, suçuarana, capivara, cervo-do-pantanal, anta, queixada, cateto, lontra, ariranhas, e diversos macacos como o macaco-prego.</p>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>🦜 Aves</h3>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Paraíso para observadores de aves com mais de 650 espécies: tuiuiú, garças, biguás, colhereiro, cabeça-seca, arara-azul, tucanos, papagaios, araras-vermelhas, e inúmeras espécies migratórias.</p>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>🐊 Répteis</h3>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Abundância de jacarés (principalmente jacaré-do-pantanal), sucuris, jiboias, cobras-d'água, cágados e tartarugas. Os jacarés podem ser vistos em grande quantidade durante a seca.</p>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <h3>🐟 Peixes</h3>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-content">
+                            <p>Mais de 280 espécies de peixes: pintado, dourado, pacu, piraputanga, curimbatá, cachara, jaú, piranha, e muitas outras espécies de importância ecológica e econômica.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flora -->
+        <section class="section" data-section="4">
+            <div class="section-content">
+                <h2 class="section-title">🌺 Flora e Vegetação</h2>
+                
+                <div class="cards-grid">
+                    <div class="card" onclick="openModal('campos')">
+                        <img src="https://revistapesquisa.fapesp.br/wp-content/uploads/2020/11/030-039_pantanal_297-6-1140.jpg" alt="Campos" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🌾 Campos Inundáveis</h3>
+                            <p>Gramíneas que cobrem as planícies alagadas, fundamentais para a pecuária e habitat de diversas espécies.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('cordilheiras')">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/7/7b/As_montanhas_da_plan%C3%ADcie.jpg" alt="Cordilheiras" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🌳 Cordilheiras</h3>
+                            <p>Elevações com vegetação arbórea densa, refúgio da fauna durante as cheias com ipês, aroeiras e figueiras.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('aquáticas')">
+                        <img src="vitoria-regia-gf7a91cda6-1920.webp" alt="Plantas Aquáticas" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🪷 Plantas Aquáticas</h3>
+                            <p>Vitória-régia, aguapés, salvínias e outras plantas flutuantes que formam verdadeiros jardins aquáticos.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('palmeiras')">
+                        <img src="https://amda.org.br/wp-content/uploads/2023/12/Buritizal_credito___vivi_mesquita1.jpg" alt="Palmeiras" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🌴 Palmeiras</h3>
+                            <p>Carandás, acuris, bocaiúvas e buriti, fornecendo alimento para fauna e matéria-prima para comunidades.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('cerrado')">
+                        <img src="https://classic.exame.com/wp-content/uploads/2024/05/GettyImages-1149504624.jpg" alt="Cerrado" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🍂 Influência do Cerrado</h3>
+                            <p>Árvores retorcidas como pequi, barbatimão e lixeira nas áreas de transição com o Cerrado.</p>
+                        </div>
+                    </div>
+
+                    <div class="card" onclick="openModal('floresta')">
+                        <img src="https://www.greenpeace.org/static/planet4-brasil-stateless/2024/05/79334f80-cultura-na-amazonia-1024x683.jpg" alt="Floresta" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🌲 Influência Amazônica</h3>
+                            <p>Espécies amazônicas nas áreas mais úmidas, incluindo palmeiras e árvores de grande porte.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conservação -->
+        <section class="section" data-section="5">
+            <div class="section-content">
+                <h2 class="section-title">🌍 Conservação e Desafios</h2>
+                
+                <div class="cards-grid">
+                    <div class="card">
+                        <img src="https://www.greenpeace.org/static/planet4-brasil-stateless/2020/09/c0b8eb3d-dji_0987-scaled.jpg" alt="Queimadas" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🔥 Queimadas</h3>
+                            <p>Principal ameaça ao bioma, destruindo vegetação e fauna. Intensificadas por mudanças climáticas e ação humana.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://oeco.org.br/wp-content/uploads/2022/10/fazenda99.jpg" alt="Pecuária" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🐄 Pecuária Sustentável</h3>
+                            <p>Atividade econômica tradicional que pode ser aliada da conservação quando praticada de forma sustentável.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://travel.travelforlife.com.br/wp-content/uploads/2022/06/Lago-Pantanal.jpg" alt="Ecoturismo" height="200" width="400">
+                        <div class="card-content">
+                            <h3>📸 Ecoturismo</h3>
+                            <p>Alternativa econômica sustentável que valoriza a conservação e gera renda para comunidades locais.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://www.stelatek.com.br/wp-content/uploads/2024/01/Post-de-blog-pesquisa-cientifica.jpg.webp" alt="Pesquisa" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🔬 Pesquisa Científica</h3>
+                            <p>Estudos fundamentais para entender e proteger o bioma, monitorando espécies e ecossistemas.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c2/Pantanal_Mato_Grosso_Brasil.jpg" alt="Unidades de Conservação" height="200" width="400">
+                        <div class="card-content">
+                            <h3>🏞️ Áreas Protegidas</h3>
+                            <p>Parques nacionais e reservas garantem proteção de porções significativas do bioma.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <img src="https://cfbio.gov.br/wp-content/uploads/2023/06/2023-06-03-01.jpg" alt="Educação" height="200" width="400">
+                        <div class="card-content">
+                            <h3>📚 Educação Ambiental</h3>
+                            <p>Conscientização da população sobre a importância da preservação desse patrimônio natural.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Navegação por pontos laterais -->
+    <div class="nav-dots">
+        <div class="nav-dot active" data-section="0" data-title="Início" onclick="goToSection(0)"></div>
+        <div class="nav-dot" data-section="1" data-title="Sobre" onclick="goToSection(1)"></div>
+        <div class="nav-dot" data-section="2" data-title="Clima" onclick="goToSection(2)"></div>
+        <div class="nav-dot" data-section="3" data-title="Fauna" onclick="goToSection(3)"></div>
+        <div class="nav-dot" data-section="4" data-title="Flora" onclick="goToSection(4)"></div>
+        <div class="nav-dot" data-section="5" data-title="Conservação" onclick="goToSection(5)"></div>
+    </div>
+
+    <!-- Botões de navegação -->
+    <div class="nav-buttons">
+        <button class="nav-btn" id="prevBtn" onclick="previousSection()">←</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSection()">→</button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">×</span>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = 0;
+        const totalSections = 6;
+        let statsAnimated = false;
+
+        function goToSection(index) {
+            if (index < 0 || index >= totalSections) return;
+
+            const sections = document.querySelectorAll('.section');
+            const dots = document.querySelectorAll('.nav-dot');
+
+            sections.forEach((section, i) => {
+                section.classList.remove('active', 'previous');
+                if (i === index) {
+                    section.classList.add('active');
+                } else if (i < index) {
+                    section.classList.add('previous');
+                }
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+
+            currentSection = index;
+            updateNavButtons();
+
+            // Animar estatísticas quando entrar na seção 1
+            if (index === 1 && !statsAnimated) {
+                setTimeout(() => {
+                    animateNumbers();
+                    statsAnimated = true;
+                }, 300);
+            }
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections - 1) {
+                goToSection(currentSection + 1);
+            }
+        }
+
+        function previousSection() {
+            if (currentSection > 0) {
+                goToSection(currentSection - 1);
+            }
+        }
+
+        function updateNavButtons() {
+            document.getElementById('prevBtn').disabled = currentSection === 0;
+            document.getElementById('nextBtn').disabled = currentSection === totalSections - 1;
+        }
+
+        // Navegação por teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                nextSection();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                previousSection();
+            }
+        });
+
+        // Navegação por scroll (opcional)
+        let scrollTimeout;
+        document.querySelectorAll('.section').forEach(section => {
+            section.addEventListener('wheel', (e) => {
+                clearTimeout(scrollTimeout);
+                
+                // Verificar se está no topo ou no fundo da seção
+                const atTop = section.scrollTop === 0;
+                const atBottom = section.scrollTop + section.clientHeight >= section.scrollHeight - 5;
+                
+                scrollTimeout = setTimeout(() => {
+                    if (e.deltaY > 0 && atBottom) {
+                        nextSection();
+                    } else if (e.deltaY < 0 && atTop) {
+                        previousSection();
+                    }
+                }, 100);
+            });
+        });
+
+        // Animação dos números nas estatísticas
+        const animateNumbers = () => {
+            const stats = document.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                const target = parseInt(stat.getAttribute('data-target'));
+                const increment = target / 100;
+                let current = 0;
+
+                const updateNumber = () => {
+                    current += increment;
+                    if (current < target) {
+                        stat.textContent = Math.floor(current).toLocaleString('pt-BR');
+                        requestAnimationFrame(updateNumber);
+                    } else {
+                        stat.textContent = target.toLocaleString('pt-BR');
+                    }
+                };
+
+                updateNumber();
+            });
+        };
+
+        // Modal
+        const modalContent = {
+            'localização': {
+                title: '📍 Localização do Pantanal',
+                content: 'O Pantanal é uma das maiores extensões úmidas contínuas do planeta. Localiza-se principalmente no Brasil, ocupando os estados de Mato Grosso e Mato Grosso do Sul. Cerca de 65% de sua área está no Brasil, 20% na Bolívia e 15% no Paraguai. Com aproximadamente 250 mil km², é maior que países como Uruguai e Bélgica juntos.'
+            },
+            'características': {
+                title: '🌊 Características Únicas',
+                content: 'O Pantanal é uma planície aluvial influenciada pelos rios da Bacia do Alto Paraguai. Seu principal atributo é o ciclo de inundação: durante a estação chuvosa, 80% da planície fica alagada, criando um espetáculo natural único. Na seca, as águas recuam, expondo terras férteis e concentrando a fauna em baías e corixos.'
+            },
+            'importância': {
+                title: '⭐ Importância Mundial',
+                content: 'Declarado Patrimônio Natural Mundial pela UNESCO em 2000, o Pantanal possui a maior concentração de fauna da América. É crucial para a regulação climática, armazenamento de carbono, e fornece serviços ecossistêmicos essenciais. A biodiversidade pantaneira é comparável à Amazônia em alguns aspectos.'
+            },
+            'onça': {
+                title: '🐆 Onça-Pintada',
+                content: 'A onça-pintada (Panthera onca) é o maior felino das Américas e símbolo da força do Pantanal. O bioma abriga a maior densidade populacional de onças do mundo. Excelentes nadadoras, se adaptaram perfeitamente ao ambiente alagado, caçando capivaras, jacarés e peixes.'
+            },
+            'capivara': {
+                title: '🦫 Capivara',
+                content: 'A capivara (Hydrochoerus hydrochaeris) é o maior roedor do mundo, podendo pesar até 80kg. Vivem em grupos familiares às margens de rios e lagos. São excelentes nadadoras e mergulhadoras, fundamentais na cadeia alimentar como presa de onças e jacarés.'
+            },
+            'tuiuiú': {
+                title: '🦩 Tuiuiú',
+                content: 'O tuiuiú (Jabiru mycteria), também chamado jaburu, é o símbolo do Pantanal. Com até 1,40m de altura e envergadura de 3m, é uma das maiores aves voadoras do mundo. Constrói ninhos gigantes em árvores altas e se alimenta de peixes e répteis.'
+            },
+            'jacaré': {
+                title: '🐊 Jacaré-do-Pantanal',
+                content: 'O jacaré-do-pantanal (Caiman yacare) é o réptil mais abundante da região. Durante a seca, podem ser vistos aos milhares concentrados nas águas remanescentes. Chegam a 2,5m de comprimento e são fundamentais no controle de populações de peixes.'
+            },
+            'arara': {
+                title: '🦜 Arara-Azul',
+                content: 'A arara-azul (Anodorhynchus hyacinthinus) é o maior psitacídeo do mundo, com 1m de comprimento. Quase extinta nos anos 90, programas de conservação recuperaram a população. Alimenta-se principalmente de castanhas de acuri e bocaiúva.'
+            },
+            'tamanduá': {
+                title: '🐾 Tamanduá-Bandeira',
+                content: 'O tamanduá-bandeira (Myrmecophaga tridactyla) pode consumir até 30 mil formigas e cupins por dia com sua língua de 60cm. Solitário e de hábitos diurnos, é facilmente observado nas planícies. Está ameaçado pela perda de habitat e atropelamentos.'
+            },
+            'campos': {
+                title: '🌾 Campos Inundáveis',
+                content: 'Os campos cobertos por gramíneas são a vegetação mais característica do Pantanal. Adaptadas às inundações periódicas, essas plantas são base da pecuária extensiva. Espécies como mimoso, capim-mimoso e grama-do-cerrado formam pastagens naturais de alta qualidade.'
+            },
+            'cordilheiras': {
+                title: '🌳 Cordilheiras',
+                content: 'Cordilheiras são elevações que não alagam, cobertas por mata densa. Servem de refúgio para fauna durante as cheias. Abrigam ipês-amarelos e roxos, aroeiras, figueiras e jatobás. São verdadeiras ilhas de biodiversidade no mar de campos.'
+            },
+            'aquáticas': {
+                title: '🪷 Plantas Aquáticas',
+                content: 'A flora aquática é exuberante: vitória-régia com folhas de até 2m de diâmetro, aguapés que formam tapetes flutuantes, salvínias e pistia. Essas plantas são fundamentais para oxigenação da água e habitat de peixes e invertebrados.'
+            },
+            'palmeiras': {
+                title: '🌴 Palmeiras',
+                content: 'Diversas espécies de palmeiras caracterizam a paisagem: carandá, acuri, bocaiúva e buriti. Fornecem alimento para araras, tucanos e mamíferos. Comunidades tradicionais utilizam suas fibras, frutos e folhas de múltiplas formas.'
+            },
+            'cerrado': {
+                title: '🍂 Influência do Cerrado',
+                content: 'Nas áreas mais altas, vegetação típica do Cerrado se faz presente: árvores retorcidas com cascas grossas, como pequi, barbatimão, cagaita e lixeira. Essa transição cria mosaicos de vegetação que aumentam a biodiversidade.'
+            },
+            'floresta': {
+                title: '🌲 Influência Amazônica',
+                content: 'Ao norte, o Pantanal recebe influência da Floresta Amazônica. Espécies amazônicas como palmito-juçara, figueiras e árvores de grande porte se estabelecem nas áreas permanentemente úmidas, criando microhabitats únicos.'
+            }
+        };
+
+        function openModal(tipo) {
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modal-body');
+            const data = modalContent[tipo];
+
+            if (data) {
+                modalBody.innerHTML = `
+                    <h2 style="color: #95d5b2; margin-bottom: 1.5rem; font-size: 2rem;">${data.title}</h2>
+                    <p style="line-height: 1.8; color: #d8f3dc; font-size: 1.1rem;">${data.content}</p>
+                `;
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        window.onclick = (event) => {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+
+        // Accordion
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+
+            document.querySelectorAll('.accordion-item').forEach(i => {
+                i.classList.remove('active');
+            });
+
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        }
+
+        // Inicializar
+        updateNavButtons();
+    </script>
+</body>
+</html>
